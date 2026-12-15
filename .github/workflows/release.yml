@@ -1,0 +1,86 @@
+name: Build downloads
+
+# Builds the three downloads from this source. With a tag it attaches them to that release.
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Release to attach the downloads to (empty for a test build)
+        default: ""
+
+permissions:
+  contents: read
+
+jobs:
+  windows:
+    runs-on: windows-2022
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.14" }
+      - run: 'python -m pip install --only-binary=:all: -r requirements.txt pyinstaller==6.22.3'
+      - run: python -m PyInstaller --clean Episode-III-Builder.spec
+      - name: Open the window
+        shell: pwsh
+        run: |
+          $p = Start-Process dist/Episode-III-Builder.exe --smoke-test -Wait -PassThru
+          if ($p.ExitCode) { exit 1 }
+      - uses: actions/upload-artifact@v4
+        with: { name: windows, path: dist/Episode-III-Builder.exe, if-no-files-found: error }
+
+  linux:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.14" }
+      - run: sudo apt-get update && sudo apt-get install -y tk8.6 xvfb
+      - run: 'python -m pip install --only-binary=:all: -r requirements.txt pyinstaller==6.22.3'
+      - run: python -m PyInstaller --clean Episode-III-Builder.spec
+      - name: Open the window
+        run: xvfb-run -a dist/Episode-III-Builder --smoke-test
+      - name: Pack the Linux and Mac downloads
+        run: |
+          cp LINUX.md dist/
+          tar czf Episode-III-Builder-Linux-x86_64.tar.gz --owner=0 --group=0 -C dist LINUX.md Episode-III-Builder
+          mkdir -p mac/Episode-III-Builder
+          cp -p Start.command MAC.md build.py gui.py restore.py adx.py checks.json mod.toml requirements.txt mac/Episode-III-Builder/
+          (cd mac && zip -rX ../Episode-III-Builder-macOS-untested.zip Episode-III-Builder)
+      - uses: actions/upload-artifact@v4
+        with:
+          name: linux-mac
+          path: Episode-III-Builder-*.*
+          if-no-files-found: error
+
+  mac:
+    needs: linux
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [macos-15, macos-15-intel]
+    runs-on: ${{ matrix.os }}
+    continue-on-error: true
+    steps:
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.14" }
+      - uses: actions/download-artifact@v4
+        with: { name: linux-mac }
+      - name: Set up and open the window
+        run: |
+          unzip Episode-III-Builder-macOS-untested.zip
+          ./Episode-III-Builder/Start.command --smoke-test
+
+  attach:
+    if: inputs.tag != ''
+    needs: [windows, linux]
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with: { path: files, merge-multiple: true }
+      - run: cd files && sha256sum * | tee -a "$GITHUB_STEP_SUMMARY"
+      - run: gh release upload "$TAG" files/* --clobber --repo "$GITHUB_REPOSITORY"
+        env:
+          TAG: ${{ inputs.tag }}
+          GH_TOKEN: ${{ github.token }}
