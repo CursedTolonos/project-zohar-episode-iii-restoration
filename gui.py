@@ -83,7 +83,9 @@ def main():
         parts[name],widget=toggle(options,title)
         widget.pack(side="left",padx=(0,12))
     effects,cb=toggle(root,"Japanese sound effects in three movies   ·   clear for untouched US audio")
-    cb.grid(sticky="w",padx=26,pady=(0,5))
+    cb.grid(sticky="w",padx=26,pady=(0,0))
+    titlemark,tb=toggle(root,"Restored mark on the title screen   ·   clear if another mod changes the title")
+    tb.grid(sticky="w",padx=26,pady=(0,5))
     bar=ttk.Progressbar(root,mode="indeterminate")
     bar.grid(sticky="ew",padx=30,pady=7)
     status=label("Ready. Allow about 7 GB of free space for each game you convert, plus 4 GB.",10,muted)
@@ -136,6 +138,7 @@ def main():
             messagebox.showwarning("Nothing selected","Select at least one restoration option.");return
         args.extend("--skip-"+name for name,value in parts.items() if not value.get())
         if not effects.get():args.append("--original-audio")
+        if not titlemark.get():args.append("--no-title-mark")
         busy=True;show.pack_forget()
         bar.configure(mode="indeterminate",maximum=100,value=0)
         bar.start(12);status.config(text="Checking your selections…",fg=muted)

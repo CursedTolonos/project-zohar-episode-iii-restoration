@@ -1,7 +1,7 @@
 # -*- mode: python ; coding: utf-8 -*-
 from PyInstaller.utils.hooks import copy_metadata
 
-datas = [('checks.json', '.'), ('mod.toml', '.')]
+datas = [('checks.json', '.'), ('mod.toml', '.'), ('restored-mark.png', '.')]
 binaries = []
 hiddenimports = []
 datas += copy_metadata('numpy')

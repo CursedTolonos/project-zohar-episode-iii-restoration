@@ -9,10 +9,11 @@ import subprocess
 import sys
 import tempfile
 import restore
+import title as title_mark
 
 here = Path(__file__).resolve().parent
 suffix = ".exe" if os.name == "nt" else ""
-VERSION = "1.0.0"
+VERSION = "1.1.0"
 
 MOVIES = ["s060300", "s060700", "s072900", "s073120", "s081600", "s094600",
           "s094820", "s095200", "s100010", "s100120"]
@@ -92,6 +93,7 @@ def build(argv=None, report=lambda message, fraction=None: None):
     parser.add_argument("--jp", required=True, nargs="+", help="the two Japanese disc images, or the folder of the converted game")
     parser.add_argument("--output", default="episode3-restoration.zpk")
     parser.add_argument("--original-audio", action="store_true", help="keep the untouched US sound in every movie")
+    parser.add_argument("--no-title-mark", action="store_true", help="leave the title screen as it is")
     for name in PARTS:
         parser.add_argument("--skip-" + name, action="store_true", help="leave out: " + PARTS[name])
     parser.add_argument("--write-checks", action="store_true", help=argparse.SUPPRESS)
@@ -99,6 +101,7 @@ def build(argv=None, report=lambda message, fraction=None: None):
     conv, mod = find_tools(Path(args.tools).expanduser().resolve())
     parts = [p for p in PARTS if not getattr(args, "skip_" + p)]
     effects = not args.original_audio
+    mark = not args.no_title_mark
     if not parts and not effects:
         raise ValueError("Select at least one restoration option.")
     output = Path(args.output).expanduser().resolve()
@@ -175,13 +178,17 @@ def build(argv=None, report=lambda message, fraction=None: None):
         chosen = [PARTS[p] for p in parts] + (["Japanese sound effects in three movies"] if effects else [])
         (tree / "mod.toml").write_text((here / "mod.toml").read_text(encoding="utf8").replace(
             "@PARTS@", "Restores " + (", ".join(chosen[:-1]) + " and " if len(chosen) > 1 else "") + chosen[-1] +
-            ". English voices and subtitles stay enabled."), encoding="utf8")
+            ". English voices and subtitles stay enabled." +
+            (" The title screen shows a Restored mark under the logo." if mark else "")), encoding="utf8")
 
         def save(key, data):
             dest = tree / "files" / key
             dest.parent.mkdir(parents=True, exist_ok=True)
             dest.write_bytes(data)
 
+        if mark:
+            report("Marking the title screen", done / total)
+            save(title_mark.KEY, title_mark.marked(extract("us", [title_mark.KEY])[title_mark.KEY]))
         if files:
             report("Restoring event scenes and places", done / total)
             extract("us", files)

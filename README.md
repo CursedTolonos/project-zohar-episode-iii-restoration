@@ -22,6 +22,7 @@ Choose any combination of these parts.
 - **Event scenes.** Ten real-time scenes use their Japanese versions. One shows a violent shot that the US version covers with a black screen, another uses a different camera take of Margulis, and others have small differences in a few shots.
 - **Blood and scenery.** The original blood on the Dyurandal and in the hospital, the matching save-screen pictures, and one original glow effect.
 - **Japanese sound effects** (optional). The hospital movie gets back an impact and two drips that the US mix left out. Two more movies take a few seconds of sound from the Japanese mix where nobody speaks: the energy surge around the Zohar and the sound of running. Clear the option to keep the untouched US audio.
+- **Restored mark** (optional). A small "RESTORED" beside EPISODE III on the title screen, so you can see at a glance that the mod is on. Nothing else on the title screen changes. Clear it if another mod changes the title screen, such as a translation.
 
 The Japanese video is copied without re-encoding, so there is no quality loss. The game draws its own English subtitles on top.
 
@@ -68,7 +69,7 @@ I don't have a Mac to test this on. If you give it a try, please let me know you
 1. Open the builder for your system as described above.
 2. Select the Project Zohar folder containing `zconv` and `zmod` (`zconv.exe` and `zmod.exe` on Windows). On Mac, if the tools are inside the app, select the folder containing the app.
 3. Select your US game and your Japanese game. Click **2 ISOs** and pick both discs together, or click **Folder** for a converted copy. If the builder found your installed US game, check the path.
-4. Choose a new output file, such as `episode3-restoration.zpk`. Choose any combination of **Movie pictures**, **Event scenes** and **Blood and scenery**. Clear **Japanese sound effects** for untouched US audio.
+4. Choose a new output file, such as `episode3-restoration.zpk`. Choose any combination of **Movie pictures**, **Event scenes** and **Blood and scenery**. Clear **Japanese sound effects** for untouched US audio, and **Restored mark** to leave the title screen as it is.
 5. Click **Build mod**. Once verification finishes, click **Open output folder**. With a converted US copy the build takes a few minutes; each pair of ISOs to convert adds a few more.
 6. Close the game. Copy the generated `.zpk` into your Project Zohar user folder under `mods/x3`. Enable **Episode III - Japanese Restoration** in the mod list and start the US game. Keep only one version active.
 
@@ -92,7 +93,7 @@ py -3.14 -m venv .venv
 
 The executable is written to `dist`. The release downloads are built from this source by GitHub Actions. The builder verifies every file it uses from each game copy against SHA-256 checksums. It checks that every movie keeps its picture count and video stream, and that the English sound only changes where an effect is restored. Then it runs `zmod check` before saving your mod.
 
-For a command-line build, use `python build.py --help`. Omit individual parts with `--skip-movies`, `--skip-events` or `--skip-scenery`. Use `--original-audio` for the untouched US audio.
+For a command-line build, use `python build.py --help`. Omit individual parts with `--skip-movies`, `--skip-events` or `--skip-scenery`. Use `--original-audio` for the untouched US audio and `--no-title-mark` to leave the title screen as it is.
 
 ## Follow updates
 
