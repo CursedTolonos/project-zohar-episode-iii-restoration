@@ -8,3 +8,4 @@ dist/
 *.wav
 *.jpg
 *.png
+!restored-mark.png
